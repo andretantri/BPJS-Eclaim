@@ -4,8 +4,8 @@ namespace App\Enums;
 
 enum TahapVerifikasi: string
 {
-    case Vclaim = 'vclaim';
     case PraKlaim = 'pra_klaim';
+    case Vclaim = 'vclaim';
     case Icd10 = 'icd10';
     case Icd9cm = 'icd9cm';
     case Risiko = 'risiko';
@@ -14,8 +14,8 @@ enum TahapVerifikasi: string
     public function label(): string
     {
         return match ($this) {
+            self::PraKlaim => 'Upload Dokumen & Pra-Klaim',
             self::Vclaim => 'BPJS V-Claim',
-            self::PraKlaim => 'Verifikasi Pra-Klaim',
             self::Icd10 => 'Validasi ICD-10',
             self::Icd9cm => 'Validasi ICD-9-CM',
             self::Risiko => 'Deteksi Risiko Klaim',

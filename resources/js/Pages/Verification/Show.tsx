@@ -78,8 +78,8 @@ export default function VerificationShow({
     const [riskDrafts, setRiskDrafts] = useState<Record<number, { status: string; catatan: string }>>({});
 
     const stepsList = [
-        { id: 'v-claim', label: 'BPJS V-Claim', num: 1 },
-        { id: 'pra-klaim', label: 'Pra-Klaim', num: 2 },
+        { id: 'pra-klaim', label: 'Upload Dokumen', num: 1 },
+        { id: 'v-claim', label: 'BPJS V-Claim', num: 2 },
         { id: 'icd-10', label: 'ICD-10', num: 3 },
         { id: 'icd-9', label: 'ICD-9-CM', num: 4 },
         { id: 'risiko-klaim', label: 'Risiko Klaim', num: 5 },
@@ -345,29 +345,39 @@ export default function VerificationShow({
 
                 {/* STEPPER PROGRESS TABS (Interactive 6 Steps) */}
                 <div className="bg-white px-2 py-2 rounded-xl border border-slate-200/90 shadow-sm flex items-center justify-between overflow-x-auto text-xs">
-                    {stepsList.map((step, idx) => {
+                    {stepsList.map((step) => {
                         const isActive = step.id === currentStep;
+                        const stageStatus = verificationFor(stageByStep[step.id as VerificationShowProps['currentStep']])?.status;
                         const isComplete = isStageComplete(stageByStep[step.id as VerificationShowProps['currentStep']]);
+                        const isIssue = ['gagal', 'tidak_lengkap', 'perlu_revisi'].includes(stageStatus ?? '');
                         const unlocked = isStepUnlocked(step.id);
-                        const className = `flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg transition ${
+                        const className = `flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg border transition ${
                             isActive
-                                ? 'bg-teal-50 text-teal-800 font-bold'
+                                ? isIssue
+                                    ? 'bg-rose-50 text-rose-800 border-rose-200 font-bold'
+                                    : isComplete
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold'
+                                    : 'bg-sky-50 text-sky-800 border-sky-200 font-bold'
+                                : isIssue && unlocked
+                                ? 'border-transparent text-rose-700 font-medium hover:bg-rose-50/60'
                                 : isComplete && unlocked
-                                ? 'text-teal-700 font-medium hover:bg-slate-50'
+                                ? 'border-transparent text-emerald-700 font-medium hover:bg-emerald-50/60'
                                 : unlocked
-                                ? 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-                                : 'text-slate-400 opacity-60 cursor-not-allowed'
+                                ? 'border-transparent text-slate-600 hover:text-slate-800 hover:bg-slate-50'
+                                : 'border-transparent text-slate-400 opacity-60 cursor-not-allowed'
                         }`;
                         const content = (
                             <>
                                 <span className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
-                                    isActive
-                                        ? 'bg-teal-600 text-white'
+                                    isIssue && unlocked
+                                        ? 'bg-rose-500 text-white'
                                         : isComplete && unlocked
                                         ? 'bg-emerald-500 text-white'
+                                        : isActive
+                                        ? 'bg-sky-600 text-white'
                                         : 'bg-slate-200 text-slate-700'
                                 }`}>
-                                    {isComplete && unlocked && !isActive ? '✓' : step.num}
+                                    {isIssue && unlocked ? '!' : isComplete && unlocked && !isActive ? '✓' : step.num}
                                 </span>
                                 <span className="whitespace-nowrap">{step.label}</span>
                             </>
@@ -590,7 +600,7 @@ export default function VerificationShow({
                                     ? `Tahap 1 selesai · ${vclaimResult?.simulated ? 'Terverifikasi via simulasi lokal.' : 'Terkonfirmasi pada V-Claim BPJS.'}`
                                     : 'Periksa SEP untuk menyimpan hasil verifikasi tahap 1.'}
                             </span>
-                            {navigationButton('pra-klaim', 'Lanjut ke Pra-Klaim')}
+                            {navigationButton('v-claim', 'Lanjut ke BPJS V-Claim')}
                         </div>
                     </div>
                 )}
@@ -733,7 +743,7 @@ export default function VerificationShow({
                             <span className="text-xs text-slate-500">
                                 {isAllDocsComplete ? `${docs.length} dokumen lengkap · Memenuhi syarat pengajuan.` : `Lengkapi ${docs.length - completedDocsCount} dokumen sebelum diajukan.`}
                             </span>
-                            {navigationButton('icd-10', 'Lanjut ke ICD-10')}
+                            {navigationButton('v-claim', 'Lanjut ke BPJS V-Claim')}
                         </div>
                     </div>
                 )}
@@ -1036,8 +1046,8 @@ export default function VerificationShow({
 
                             <div className="divide-y divide-slate-100 text-xs">
                                 {[
-                                    { label: '1. BPJS V-Claim & Kepesertaan', tahap: 'vclaim' as const, success: vclaimResult?.simulated ? 'Lolos (simulasi lokal)' : 'Lolos (V-Claim)' },
-                                    { label: '2. Kelengkapan Berkas Pra-Klaim', tahap: 'pra_klaim' as const, success: `${completedDocsCount}/${docs.length} Dokumen Lengkap` },
+                                    { label: '1. Upload Dokumen & Pra-Klaim', tahap: 'pra_klaim' as const, success: `${completedDocsCount}/${docs.length} Dokumen Lengkap` },
+                                    { label: '2. BPJS V-Claim & Kepesertaan', tahap: 'vclaim' as const, success: vclaimResult?.simulated ? 'Lolos (simulasi lokal)' : 'Lolos (V-Claim)' },
                                     {
                                         label: '3. Validasi Diagnosis (ICD-10)',
                                         tahap: 'icd10' as const,

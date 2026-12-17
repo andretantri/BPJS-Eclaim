@@ -69,7 +69,7 @@ class VerificationController extends Controller
         ]);
     }
 
-    public function show(Request $request, ?Claim $claim = null, string $step = 'v-claim'): Response|RedirectResponse
+    public function show(Request $request, ?Claim $claim = null, string $step = 'pra-klaim'): Response|RedirectResponse
     {
         if ($claim === null) {
             $claim = Claim::query()
@@ -91,7 +91,7 @@ class VerificationController extends Controller
 
         Gate::authorize('view', $claim);
 
-        $stage = TahapVerifikasi::fromStep($step) ?? TahapVerifikasi::Vclaim;
+        $stage = TahapVerifikasi::fromStep($step) ?? TahapVerifikasi::PraKlaim;
         $step = $stage->step();
         $unlockedIndex = $this->verificationService->highestUnlockedStageIndex($claim);
         $stages = $this->verificationService->orderedStages();
@@ -107,16 +107,16 @@ class VerificationController extends Controller
         }
 
         $stepMeta = [
+            'pra-klaim' => [
+                'title' => 'Upload Dokumen & Pra-Klaim',
+                'sub' => 'KELENGKAPAN DOKUMEN & ADMINISTRASI',
+                'desc' => 'Unggah dan pastikan kelengkapan berkas wajib pasien sebelum verifikasi BPJS V-Claim.',
+                'order' => 1,
+            ],
             'v-claim' => [
                 'title' => 'BPJS V-Claim',
                 'sub' => 'VERIFIKASI KEPESERTAAN',
                 'desc' => 'Telusuri SEP dan verifikasi kepesertaan. Jika kredensial BPJS belum tersedia, hasilnya adalah simulasi lokal.',
-                'order' => 1,
-            ],
-            'pra-klaim' => [
-                'title' => 'Verifikasi pra-klaim',
-                'sub' => 'VALIDASI ADMINISTRASI',
-                'desc' => 'Pastikan kelengkapan administrasi dan keabsahan dokumen sebelum pengajuan.',
                 'order' => 2,
             ],
             'icd-10' => [
